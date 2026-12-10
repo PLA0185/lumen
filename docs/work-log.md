@@ -5717,3 +5717,27 @@ Provider 默认值映射、切换不残留旧模型、分页追加不重复、�
 
 - `D:\Codex\ai-companion-kit\packages\companion\src\supervise-pangbao.js`
 - `D:\Codex\ai-companion-kit\packages\companion\run-background.vbs`
+
+## 第 149 轮 · 2026-12-10 · 排查胖包私信不回复
+
+### 做了
+
+- 只读核对胖包私信白名单、消息事件连接与最近私聊处理记录，没有查看或转述私信正文。
+- 确认当前私信白名单只包含主号；其他 QQ 账号发来的私信会在进入回复流程前被忽略。OneBot 事件连接此前多次遇到 `ECONNREFUSED 127.0.0.1:3003`，当前端口已监听且有已建立的连接。
+- 私聊处理账本最新记录停在 2026-11-08；因此日志无法证明用户这次的消息已进入胖包处理流程。
+
+### 没做到
+
+- 用户不确定发信账号，无法判定这次私信是否来自白名单外账号；也无法仅凭现有记录判断它是否恰好发在事件连接中断期间。
+- 未扩大私信白名单，未向 QQ 发送测试消息；因此本轮没有端到端验证真实私信回复。
+
+### 怎么验证的
+
+- 只读核对 `isAllowedMessage` 过滤条件和当前私信白名单；读取私聊账本的会话范围与最后写入时间，不读取消息文本。
+- 核对 OneBot 事件端口监听状态、当前已建立连接数及连接错误类别；当前任务为启用且运行中。
+- 推送前完整门禁通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`（433 项）、`pnpm build`、`pnpm lint`、`cargo fmt --check`、`cargo test --lib`（623 项通过、4 项忽略）及 `cargo clippy --all-targets --all-features -- -D warnings`。Cargo 使用本机 Rustup 的完整路径启动；构建有 9 条既有 `INEFFECTIVE_DYNAMIC_IMPORT` 提示，Rust 测试有一条 Windows linker stdout 警告。
+
+### 相关文档
+
+- `D:\Codex\ai-companion-kit\packages\companion\src\index.js`
+- `D:\Codex\ai-companion-kit\packages\companion\src\transport-onebot.js`
