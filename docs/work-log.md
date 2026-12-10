@@ -5693,3 +5693,26 @@ Provider 默认值映射、切换不残留旧模型、分页追加不重复、�
 ### 相关文档
 
 - 本机报告：`D:\Codex\ai-companion-kit\packages\companion\data\pangbao-trial\main-account-monitor\reports\2026-11-25-截至22点.md`（仓库外，本地保存）。
+
+## 第 148 轮 · 2026-12-10 · 恢复胖包 QQ 机器人常驻服务
+
+### 做了
+
+- 重新启用并启动 Windows 任务 `胖包 SnowLuma 常驻`。守护进程启动 SnowLuma、核验并挂接胖包 QQ `1843053433`，随后启动文本服务。
+- 本轮只恢复胖包机器人；未修改 Lumen 任务库、QQ 聊天原文或代码。
+
+### 没做到
+
+- 没有发送测试消息，因此没有端到端验证胖包对新消息的实际回复。
+- 主号聊天监听和每日聊天整理自动化没有在本轮恢复。
+
+### 怎么验证的
+
+- Windows 任务状态为 `Running`，`Settings.Enabled` 为 `True`。
+- 本地 OneBot `/get_login_info` 返回 `status=ok`、账号 `1843053433`；`/get_status` 返回 `status=ok`、`online=true`。
+- 守护日志记录“胖包在线，文本服务运行”；运行状态中胖包 QQ 与文本服务进程均存在，`autoHookAll=false`。
+
+### 相关文档
+
+- `D:\Codex\ai-companion-kit\packages\companion\src\supervise-pangbao.js`
+- `D:\Codex\ai-companion-kit\packages\companion\run-background.vbs`
