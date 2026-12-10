@@ -5741,3 +5741,30 @@ Provider 默认值映射、切换不残留旧模型、分页追加不重复、�
 
 - `D:\Codex\ai-companion-kit\packages\companion\src\index.js`
 - `D:\Codex\ai-companion-kit\packages\companion\src\transport-onebot.js`
+
+## 第 150 轮 · 2026-12-10 · 开放胖包所有私聊
+
+### 做了
+
+- 胖包新增 `allow.privateAll` 开关，并在本机配置中启用。所有人发来的私聊都可以进入回复流程；仍要求 OneBot 登录账号与胖包预期账号一致，机器人自己的消息仍会过滤，群聊白名单保持原样。
+- 重启 `胖包 SnowLuma 常驻` 后发现有三个守护进程同时连接同一 QQ，其中两个是早先遗留的独立实例。停止两个旧守护进程及其文本服务，只保留计划任务启动的实例，避免对同一私信重复回复。
+- companion 仓库在本轮开始前已有大量未提交改动；为避免把那些改动一起提交，本轮没有在 `ai-companion-kit` 创建提交。变更保留在本机工作区和正在运行的服务中。
+
+### 没做到
+
+- 没有实际向 QQ 发测试私信，所以没有端到端确认陌生账号收到回复。
+- companion 完整测试集当前未全绿：139 项中 118 项通过、21 项失败，涉及每日风格、媒体/表情包、回合处理与角色行为；运行入口测试还因活跃服务占用 3108 端口而超时。本轮没有修这些与私聊放行无关的问题。
+- `ai-companion-kit` 的实现和本机配置没有推送到该仓库；当前可用状态依赖本机未提交工作区。
+
+### 怎么验证的
+
+- 新回归测试在实现前失败（陌生私聊被拒绝），实现后通过；连同原有账号过滤测试共 2 项通过，并确认未放行白名单外群聊。
+- `pnpm --dir packages/companion run check` 通过；从当前配置加载后，陌生私聊允许、陌生群聊不允许、机器人自己的消息不允许，账号不匹配时也不允许。
+- 重启后 OneBot `/get_login_info` 与 `/get_status` 显示账号正确且在线；计划任务启用并运行，事件 WebSocket 连接数为 1，守护进程数为 1。
+- 推送前完整门禁通过：`pnpm install --frozen-lockfile`、`pnpm typecheck`、`pnpm test`（433 项）、`pnpm build`、`pnpm lint`、`cargo fmt --check`、`cargo test --lib`（623 项通过、4 项忽略）及 `cargo clippy --all-targets --all-features -- -D warnings`。Cargo 使用本机 Rustup 的完整路径启动；构建有 9 条既有 `INEFFECTIVE_DYNAMIC_IMPORT` 提示，Rust 测试有一条 Windows linker stdout 警告。companion 完整测试集结果如“没做到”所述。
+
+### 相关文档
+
+- `D:\Codex\ai-companion-kit\packages\companion\src\index.js`
+- `D:\Codex\ai-companion-kit\packages\companion\config.example.json`
+- `D:\Codex\ai-companion-kit\packages\companion\test\pangbao.test.js`
