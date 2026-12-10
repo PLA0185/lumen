@@ -5698,19 +5698,20 @@ Provider 默认值映射、切换不残留旧模型、分页追加不重复、�
 
 ### 做了
 
-- 重新启用并启动 Windows 任务 `胖包 SnowLuma 常驻`。守护进程启动 SnowLuma、核验并挂接胖包 QQ `1843053433`，随后启动文本服务。
+- 重新启用并启动 Windows 任务 `胖包 SnowLuma 常驻`。自动探测无法确认 QQ 账号数字 ID；用户确认专用窗口对应 `1843053433` 后，通过 SnowLuma 接口挂接该进程，文本服务随守护进程启动。
 - 本轮只恢复胖包机器人；未修改 Lumen 任务库、QQ 聊天原文或代码。
 
 ### 没做到
 
 - 没有发送测试消息，因此没有端到端验证胖包对新消息的实际回复。
 - 主号聊天监听和每日聊天整理自动化没有在本轮恢复。
+- 守护日志显示 Hindsight 子进程多次以退出码 `3` 结束并被重启；本轮没有定位其失败原因。胖包文本服务最终仍在线。
 
 ### 怎么验证的
 
 - Windows 任务状态为 `Running`，`Settings.Enabled` 为 `True`。
-- 本地 OneBot `/get_login_info` 返回 `status=ok`、账号 `1843053433`；`/get_status` 返回 `status=ok`、`online=true`。
-- 守护日志记录“胖包在线，文本服务运行”；运行状态中胖包 QQ 与文本服务进程均存在，`autoHookAll=false`。
+- SnowLuma 自动探测未返回可确认的账号 ID；用户确认专用 QQ 窗口为 `1843053433` 后，挂接接口返回成功。
+- 挂接后本地 OneBot `/get_login_info` 返回 `status=ok`、账号 `1843053433`；`/get_status` 返回 `status=ok`、`online=true`。守护日志记录“胖包在线，文本服务运行”，运行状态中胖包 QQ 与文本服务进程均存在，`autoHookAll=false`。
 
 ### 相关文档
 
